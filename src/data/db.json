@@ -95,11 +95,23 @@
       "periodEnd": "11:15"
     }
   ],
-  "institutionData": {
+  "institutionData": [{
     "id": "INST001",
     "idWithName": "INST001 - DigiEdu",
     "syear": "2025"
   },
+  {
+    "id": "INST002",
+    "idWithName": "INST002 - CollegeA",
+    "syear": "2025"
+  },
+  {
+    "id": "INST003",
+    "idWithName": "INST003 - CollegeB",
+    "syear": "2025"
+  }
+
+],
   "students": [
     {
       "id": "STU001",
@@ -174,11 +186,30 @@
   ],
   "login": [
     {
+      "id": 2,
+      "username": "admin",
+      "password": "123456",
+      "userType": "institute",
+      "institute": "collegeA",
+      "instId": "INST002"
+      
+    },
+     {
       "id": 1,
       "username": "admin",
-      "password": "password",
+      "password": "456789",
       "userType": "institute",
-      "institute": "collegeA"
+      "institute": "DigiEdu",
+      "instId": "INST001"
+      
+    },
+     {
+      "id": 3,
+      "username": "admin",
+      "password": "012345",
+      "userType": "institute",
+      "institute": "collegeB",
+      "instId": "INST003"
       
     }
   ]

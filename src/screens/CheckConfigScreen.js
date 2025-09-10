@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View,ActivityIndicator} from 'react-native'
+import { StyleSheet, Text, View,ActivityIndicator,Dimensions } from 'react-native'
+const { width, height } = Dimensions.get("window");
 import React,{useContext,useEffect} from 'react'
 import { DataContext } from "../context/DataContext";
 import { loadData } from "../services/DataService";
@@ -17,7 +18,7 @@ const { appData } = useContext(DataContext);
         console.log("❌ No local data, show authentication");
         navigation.replace("ShowAuthentication");
       }
-    }, 5000); // 5 second delay
+    }, 3000); // 5 second delay
 
     return () => clearTimeout(timer); // cleanup when component unmounts
   }, [navigation]);
@@ -25,9 +26,9 @@ const { appData } = useContext(DataContext);
 
 
   return (
-    <View>
-        <ActivityIndicator size="large" style={[styles.container]}/>
-      <Text>CheckConfig  just wait...</Text>
+    <View style={styles.container}>
+        <ActivityIndicator size={width * 0.15} color="#0000ff" />
+      <Text style={styles.text}>CheckConfig  just wait...</Text>
     </View>
   )
 }
@@ -35,5 +36,16 @@ const { appData } = useContext(DataContext);
 export default CheckConfigScreen
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", alignItems: "center" },
+  container: {
+    flex: 1,
+    justifyContent: "center",  // vertical center
+    alignItems: "center",      // horizontal center
+    paddingHorizontal: width * 0.05, // 5% padding
+    backgroundColor: "#fff",
+  },
+  text: {
+    marginTop: height * 0.02,  // 2% of screen height
+    fontSize: width * 0.045,   // ~4.5% of screen width
+    textAlign: "center",
+  },
 });

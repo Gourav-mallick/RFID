@@ -10,6 +10,7 @@ import SaveDataLocal from "./src/screens/SaveDataLocaly";
 import CheckConfig from "./src/screens/CheckConfigScreen";
 import StartAttendanceCycle from "./src/screens/StartAttandanceCycleScreen";
 import ShowAuthentication from "./src/screens/ShowAuthenticationScreen";
+import PostAuth from "./src/screens/PostAuthOptions";
 const Stack = createNativeStackNavigator();
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
         <Stack.Screen name="CheckConfig" component={CheckConfig} />
         <Stack.Screen name="StartAttendanceCycle" component={StartAttendanceCycle} />
         <Stack.Screen name="ShowAuthentication" component={ShowAuthentication} />
+        <Stack.Screen name="PostAuth" component={PostAuth} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="SaveDataLocal" component={SaveDataLocal} />
       </Stack.Navigator>
