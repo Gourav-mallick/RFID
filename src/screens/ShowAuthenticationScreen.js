@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     width: "100%",
-    maxHeight: height * 0.4, // ✅ scrollable area for the institute list
+    maxHeight: height * 0.3, // ✅ scrollable area for the institute list
     marginBottom: height * 0.02,
   },
   checkbox: {

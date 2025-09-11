@@ -6,11 +6,13 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 // Screens
 import SplashScreen from './src/screens/SplashScreen';
 import LoginScreen from './src/screens/LoginScreen';
-import SaveDataLocal from "./src/screens/SaveDataLocaly";
+
 import CheckConfig from "./src/screens/CheckConfigScreen";
 import StartAttendanceCycle from "./src/screens/StartAttandanceCycleScreen";
 import ShowAuthentication from "./src/screens/ShowAuthenticationScreen";
 import PostAuth from "./src/screens/PostAuthOptions";
+import WriteCardScreen from "./src/screens/WriteCardScreen";
+
 const Stack = createNativeStackNavigator();
 
 export default function App() {
@@ -27,7 +29,8 @@ export default function App() {
         <Stack.Screen name="ShowAuthentication" component={ShowAuthentication} />
         <Stack.Screen name="PostAuth" component={PostAuth} />
       <Stack.Screen name="Login" component={LoginScreen} />
-      <Stack.Screen name="SaveDataLocal" component={SaveDataLocal} />
+      
+      <Stack.Screen name="WriteCardScreen" component={WriteCardScreen} />
       </Stack.Navigator>
     </NavigationContainer>
     </DataProvider>
