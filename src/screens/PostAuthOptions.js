@@ -14,7 +14,7 @@ export default function PostAuthOptions({ navigation }) {
 
       <TouchableOpacity
         style={styles.button}
-        onPress={() => navigation.replace("StartAttendanceCycle")}
+        onPress={() => navigation.replace("AttendanceCycle")}
       >
         <Text style={styles.buttonText}>Start Attendance </Text>
       </TouchableOpacity>

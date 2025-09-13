@@ -18,7 +18,7 @@ export async function getDeviceInfo() {
         //  totalMemory: await DeviceInfo.getTotalMemory(),
          // freeDiskStorage: await DeviceInfo.getFreeDiskStorage(),
           batteryLevel: await DeviceInfo.getBatteryLevel(),
-         // ipAddress: await DeviceInfo.getIpAddress(),
+          ipAddress: await DeviceInfo.getIpAddress(),
          // macAddress: await DeviceInfo.getMacAddress(), // Android 6+ returns "02:00:00:00:00:00"
         }
       };

@@ -17,7 +17,7 @@ import {
 } from "react-native";
 const { width, height } = Dimensions.get("window");
 import { fetchAllData, saveData } from "../services/DataService";
-import { DataContext } from "../context/DataContext";
+//import { DataContext } from "../context/DataContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 // 👉 API base
 const API_BASE = "http://192.168.1.57:3000";
@@ -48,7 +48,7 @@ const fetchLoginData = async () => {
 
 
 export default function ShowAuthenticationScreen({ navigation }) {
-  const { setAppData } = useContext(DataContext);
+//  const { setAppData } = useContext(DataContext);
   const [loading, setLoading] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");

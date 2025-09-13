@@ -13,7 +13,7 @@ const { appData } = useContext(DataContext);
 
       if (localData) {
         console.log("💾 Local data exists, start attendance");
-        navigation.replace("StartAttendanceCycle");
+        navigation.replace("AttendanceCycle");
       } else {
         console.log("❌ No local data, show authentication");
         navigation.replace("ShowAuthentication");
