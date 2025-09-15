@@ -1,0 +1,217 @@
+{
+  "institutes": [
+    {
+      "instId": "INST001",
+      "instName": "DigiEdu",
+      "academicYear": "2025-26",
+      "universityId": "UNI001",
+      "address": "City Center, Mumbai"
+    },
+    {
+      "instId": "INST002",
+      "instName": "CollegeA",
+      "academicYear": "2025-26",
+      "universityId": "UNI001",
+      "address": "Sector 5, Delhi"
+    }
+  ],
+  "classes": [
+    { "classId": "CLS001", "instId": "INST001", "className": "10A" },
+    { "classId": "CLS002", "instId": "INST001", "className": "10B" },
+    { "classId": "CLS003", "instId": "INST002", "className": "11A" },
+    { "classId": "CLS004", "instId": "INST002", "className": "11B" }
+  ],
+  "division": [
+    { "divId": "DIV001", "classId": "CLS001", "divName": "10A - Sec A" },
+    { "divId": "DIV002", "classId": "CLS001", "divName": "10A - Sec B" },
+    { "divId": "DIV003", "classId": "CLS002", "divName": "10B - Sec A" },
+    { "divId": "DIV004", "classId": "CLS003", "divName": "11A - Sec A" },
+    { "divId": "DIV005", "classId": "CLS004", "divName": "11B - Sec A" }
+  ],
+  "students": [
+    {
+      "stuId": "STU001",
+      "instId": "INST001",
+      "classId": "CLS001",
+      "stuName": "Amit Sharma",
+      "rollNo": "01",
+      "rfidTag": "RFID001"
+    },
+    {
+      "stuId": "STU002",
+      "instId": "INST001",
+      "classId": "CLS001",
+      "stuName": "Riya Singh",
+      "rollNo": "02",
+      "rfidTag": "RFID002"
+    },
+    {
+      "stuId": "STU003",
+      "instId": "INST001",
+      "classId": "CLS002",
+      "stuName": "Rahul Jain",
+      "rollNo": "01",
+      "rfidTag": "RFID003"
+    },
+    {
+      "stuId": "STU004",
+      "instId": "INST002",
+      "classId": "CLS003",
+      "stuName": "Neha Verma",
+      "rollNo": "01",
+      "rfidTag": "RFID004"
+    },
+    {
+      "stuId": "STU005",
+      "instId": "INST002",
+      "classId": "CLS004",
+      "stuName": "Karan Mehta",
+      "rollNo": "01",
+      "rfidTag": "RFID005"
+    }
+  ],
+  "teachers": [
+    {
+      "teacherId": "TCH001",
+      "instId": "INST001",
+      "teacherName": "Mr. Sharma",
+      "teacherEmail": "sharma@digiedu.com"
+    },
+    {
+      "teacherId": "TCH002",
+      "instId": "INST001",
+      "teacherName": "Mrs. Verma",
+      "teacherEmail": "verma@digiedu.com"
+    },
+    {
+      "teacherId": "TCH003",
+      "instId": "INST002",
+      "teacherName": "Mr. Kapoor",
+      "teacherEmail": "kapoor@collegea.com"
+    }
+  ],
+  "subjects": [
+    {
+      "subId": "SUB001",
+      "instId": "INST001",
+      "subName": "Mathematics",
+      "subShortName": "Math",
+      "subCode": "M101",
+      "isElective": 0
+    },
+    {
+      "subId": "SUB002",
+      "instId": "INST001",
+      "subName": "Science",
+      "subShortName": "Sci",
+      "subCode": "S101",
+      "isElective": 0
+    },
+    {
+      "subId": "SUB003",
+      "instId": "INST002",
+      "subName": "Physics",
+      "subShortName": "Phy",
+      "subCode": "P101",
+      "isElective": 0
+    }
+  ],
+  "subjectHeads": [
+    { "headId": "HEAD001", "type": "Theory" },
+    { "headId": "HEAD002", "type": "Practical" }
+  ],
+  "courses": [
+    { "courseId": "COUR001", "subId": "SUB001", "headId": "HEAD001" },
+    { "courseId": "COUR002", "subId": "SUB002", "headId": "HEAD002" },
+    { "courseId": "COUR003", "subId": "SUB003", "headId": "HEAD001" }
+  ],
+  "coursePeriods": [
+    {
+      "periodId": "PER001",
+      "courseId": "COUR001",
+      "divId": "CLS001",
+      "teacherId": "TCH001"
+    },
+    {
+      "periodId": "PER002",
+      "courseId": "COUR002",
+      "divId": "CLS001",
+      "teacherId": "TCH002"
+    },
+    {
+      "periodId": "PER003",
+      "courseId": "COUR003",
+      "divId": "CLS003",
+      "teacherId": "TCH003"
+    }
+  ],
+  "sessions": [
+    {
+      "sessionId": "SES001",
+      "periodId": "PER001",
+      "date": "2025-09-15",
+      "startTime": "09:00",
+      "endTime": "10:00",
+      "isMerged": 0,
+      "instId": "INST001"
+    },
+    {
+      "sessionId": "SES002",
+      "periodId": "PER002",
+      "date": "2025-09-15",
+      "startTime": "10:15",
+      "endTime": "11:15",
+      "isMerged": 0,
+      "instId": "INST001"
+    },
+    {
+      "sessionId": "SES003",
+      "periodId": "PER003",
+      "date": "2025-09-15",
+      "startTime": "09:00",
+      "endTime": "10:00",
+      "isMerged": 0,
+      "instId": "INST002"
+    }
+  ],
+  "attendance": [
+    {
+      "atteId": "ATT001",
+      "sessionId": "SES001",
+      "stuId": "STU001",
+      "status": "Present",
+      "markedAt": "2025-09-15T09:05:00",
+      "deviceId": "DEV001",
+      "syncStatus": "pending",
+      "instId": "INST001"
+    },
+    {
+      "atteId": "ATT002",
+      "sessionId": "SES001",
+      "stuId": "STU002",
+      "status": "Absent",
+      "markedAt": "2025-09-15T09:05:00",
+      "deviceId": "DEV001",
+      "syncStatus": "pending",
+      "instId": "INST001"
+    },
+    {
+      "atteId": "ATT003",
+      "sessionId": "SES003",
+      "stuId": "STU004",
+      "status": "Present",
+      "markedAt": "2025-09-15T09:05:00",
+      "deviceId": "DEV002",
+      "syncStatus": "pending",
+      "instId": "INST002"
+    }
+  ],
+  "login": [
+    {
+      "username": "admin",
+      "password": "012345",
+      "userType": "institute",
+      "instId": "INST001"
+    }
+  ]
+}

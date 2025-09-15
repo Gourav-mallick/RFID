@@ -17,6 +17,7 @@ import {
 } from "react-native";
 const { width, height } = Dimensions.get("window");
 import { fetchAllData, saveData } from "../services/DataService";
+import CheckBox from '@react-native-community/checkbox';
 //import { DataContext } from "../context/DataContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 // 👉 API base
@@ -52,9 +53,19 @@ export default function ShowAuthenticationScreen({ navigation }) {
   const [loading, setLoading] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [selectedInstitute, setSelectedInstitute] = useState(null);
+  const [selectedInstitute, setSelectedInstitute] = useState([]);
   const [institutes, setInstitutes] = useState([]);
 
+
+   const toggleSelection = (id) => {
+    if (selectedInstitute.includes(id)) {
+      // remove if already selected
+      setSelectedInstitute(selectedInstitute.filter((item) => item !== id));
+    } else {
+      // add new selection
+      setSelectedInstitute([...selectedInstitute, id]);
+    }
+  };
   // 👉 Load institutes once
   useEffect(() => {
     const loadInstitutes = async () => {
@@ -98,6 +109,7 @@ export default function ShowAuthenticationScreen({ navigation }) {
       // 3️⃣ Background fetch full data & save
       setTimeout(async () => {
         const fullData = await fetchAllData();
+       
         await saveData(fullData);
         setAppData(fullData);
         console.log("📥 Background sync completed");
@@ -124,22 +136,18 @@ export default function ShowAuthenticationScreen({ navigation }) {
         {/* Scrollable Institute List */}
         <View style={styles.listContainer}>
           <FlatList
-            data={institutes}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[
-                  styles.checkbox,
-                  selectedInstitute === item.id && styles.selectedBox,
-                ]}
-                onPress={() => setSelectedInstitute(item.id)}
-              >
-                <Text style={styles.checkboxText}>
-                  {selectedInstitute === item.id ? "✅ " : "⬜ "} {item.idWithName}
-                </Text>
-              </TouchableOpacity>
-            )}
+      data={institutes}
+      keyExtractor={(item) => item.id.toString()}
+      renderItem={({ item }) => (
+        <View style={{ flexDirection: "row", alignItems: "center", marginVertical: 5 }}>
+          <CheckBox
+            value={selectedInstitute.includes(item.id)}
+            onValueChange={() => toggleSelection(item.id)}
           />
+          <Text style={{ marginLeft: 8 }}>{item.idWithName}</Text>
+        </View>
+      )}
+    />
         </View>
 
         {/* Fixed Login Form */}

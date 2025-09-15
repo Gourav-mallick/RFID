@@ -7,7 +7,7 @@ import StaffStep from '../components/attendance/AttendanceStep/StaffStep';
 import StudentStep from '../components/attendance/AttendanceStep/StudentStep';
 import PrimaryButton from "../components/common/Button/PrimaryButton";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { clearLocalData } from "../services/DataServiceLocal";
 // Dummy Student Data
 const Students = [
   { id: 1, name: 'Aarav Kumar' },
@@ -29,15 +29,7 @@ export default function AttendanceCycleScreen({ navigation }) {
   const teacher = 'Mr. John Doe';
   const classRoom = 'Class Room A';
 
-  // Clear local storage
-  const clearStorage = async () => {
-    try {
-      await AsyncStorage.clear();
-      console.log("All local storage cleared!");
-    } catch (e) {
-      console.error("Error clearing storage:", e);
-    }
-  };
+
 
   // Handle step navigation
   const handleNext = () => {
@@ -108,7 +100,7 @@ export default function AttendanceCycleScreen({ navigation }) {
   return (
     <View style={styles.container}>
 
-      <PrimaryButton title={"Clear local data"} onPress={clearStorage} />
+      <PrimaryButton title={"Clear local data"} onPress={clearLocalData} />
 
       {/* READY */}
       {step === 'ready' && (

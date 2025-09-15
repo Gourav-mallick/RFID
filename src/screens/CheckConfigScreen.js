@@ -2,7 +2,7 @@ import { StyleSheet, Text, View,ActivityIndicator,Dimensions } from 'react-nativ
 const { width, height } = Dimensions.get("window");
 import React,{useContext,useEffect} from 'react'
 import { DataContext } from "../context/DataContext";
-import { loadData } from "../services/DataService";
+import { loadData } from "../services/DataServiceLocal";
 const CheckConfigScreen = ({navigation }) => {
 const { appData } = useContext(DataContext);
 
@@ -16,7 +16,7 @@ const { appData } = useContext(DataContext);
         navigation.replace("AttendanceCycle");
       } else {
         console.log("❌ No local data, show authentication");
-        navigation.replace("ShowAuthentication");
+        navigation.replace("ShowAuthentication2");
       }
     }, 3000); // 5 second delay
 
