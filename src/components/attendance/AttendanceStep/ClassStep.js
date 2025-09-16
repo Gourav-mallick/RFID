@@ -3,17 +3,24 @@ import { View, Text, StyleSheet } from "react-native";
 import DateTimeDisplay from "../../common/DateTimeDisplay/DateTimeDisplay";
 import DumyCardButton from "../../common/Button/SecondaryButton";
 
-export default function ClassStep({ classRoom, onPress }) {
+export default function ClassStep({ classRoom, onCardScan }) {
   return (
     <View style={styles.container}>
       <DateTimeDisplay />
+
       <View style={styles.cardBox}>
         <Text style={styles.cardText}>
-          <Text style={{ fontWeight: "700" }}>Class Card </Text> {classRoom}
+          <Text style={{ fontWeight: "700" }}>Class Card: </Text> {classRoom}
         </Text>
       </View>
+
       <Text style={styles.instruction}>Next: Scan Staff Card</Text>
-      <DumyCardButton title={"dummy staff card scan"} onPress={onPress} />
+
+      {/* Dummy Teacher Scan */}
+      <DumyCardButton
+        title="Dummy Staff Card Scan"
+        onPress={() => onCardScan("TEACHER001")} // must match a teacherId in DB
+      />
     </View>
   );
 }

@@ -277,3 +277,81 @@ export async function getTableData(tableName) {
     return [];
   }
 }
+
+
+// src/services/DataServiceLocal.js
+
+// ✅ Get all classes for an institute
+export async function getClassesByInstitute(instId) {
+  try {
+    const result = await executeSql(
+      "SELECT * FROM classes WHERE instId = ?",
+      [instId]
+    );
+    return result.rows._array || [];
+  } catch (err) {
+    console.warn("⚠️ Failed to fetch classes:", err.message);
+    return [];
+  }
+}
+
+// ✅ Get all divisions of a class
+export async function getDivisionsByClass(classId) {
+  try {
+    const result = await executeSql(
+      "SELECT * FROM division WHERE classId = ?",
+      [classId]
+    );
+    return result.rows._array || [];
+  } catch (err) {
+    console.warn("⚠️ Failed to fetch divisions:", err.message);
+    return [];
+  }
+}
+
+// ✅ Get students of a class or division
+export async function getStudents(classId, divId = null) {
+  try {
+    let query = "SELECT * FROM students WHERE classId = ?";
+    let params = [classId];
+
+    if (divId) {
+      query += " AND divId = ?";
+      params.push(divId);
+    }
+
+    const result = await executeSql(query, params);
+    return result.rows._array || [];
+  } catch (err) {
+    console.warn("⚠️ Failed to fetch students:", err.message);
+    return [];
+  }
+}
+
+// ✅ Get teacher allocation for a class
+export async function getTeacherAllocation(classId) {
+  try {
+    const result = await executeSql(
+      "SELECT * FROM teacher_allocation WHERE classId = ?",
+      [classId]
+    );
+    return result.rows._array || [];
+  } catch (err) {
+    console.warn("⚠️ Failed to fetch teacher allocation:", err.message);
+    return [];
+  }
+}
+
+// ✅ Get sessions for a date (e.g. daily timetable)
+export async function getSessionsByDate(instId, date) {
+  try {
+    const result = await executeSql(
+      "SELECT * FROM sessions WHERE instId = ? AND date = ?",
+      [instId, date]
+    );
+    return result.rows._array || [];
+  } catch (err) {
+    console.warn("⚠️ Failed to fetch sessions:", err.message);
+    return [];
+  }
+}

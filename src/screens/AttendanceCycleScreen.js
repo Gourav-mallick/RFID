@@ -1,154 +1,197 @@
 // src/screens/AttendanceCycleScreen.js
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import ReadyStep from '../components/attendance/AttendanceStep/ReadyStep';
-import ClassStep from '../components/attendance/AttendanceStep/ClassStep';
-import StaffStep from '../components/attendance/AttendanceStep/StaffStep';
-import StudentStep from '../components/attendance/AttendanceStep/StudentStep';
+import React, { useState, useEffect } from "react";
+import { View, Text, StyleSheet, Alert } from "react-native";
+import ReadyStep from "../components/attendance/AttendanceStep/ReadyStep";
+import StaffStep from "../components/attendance/AttendanceStep/StaffStep";
+import StudentStep from "../components/attendance/AttendanceStep/StudentStep";
 import PrimaryButton from "../components/common/Button/PrimaryButton";
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { clearLocalData } from "../services/DataServiceLocal";
-// Dummy Student Data
-const Students = [
-  { id: 1, name: 'Aarav Kumar' },
-  { id: 2, name: 'Sneha Sharma' },
-  { id: 3, name: 'Rohan Gupta' },
-  { id: 4, name: 'Priya Verma' },
-  { id: 5, name: 'Arjun Mehta' },
-];
+import { getTableData, clearLocalData } from "../services/DataServiceLocal";
 
 export default function AttendanceCycleScreen({ navigation }) {
-  const [step, setStep] = useState('ready'); // ready → class → staff → student
-  const [classes, setClasses] = useState([]); // all open/ended class cycles
-  const [currentClass, setCurrentClass] = useState(null);
+  const [step, setStep] = useState("ready"); // ready → staff → student → end
+  const [classes, setClasses] = useState([]);
+  const [teachers, setTeachers] = useState([]);
   const [students, setStudents] = useState([]);
-  const [index, setIndex] = useState(0);
+  const [currentClass, setCurrentClass] = useState(null);
+  const [currentTeacher, setCurrentTeacher] = useState(null);
+  const [scannedStudents, setScannedStudents] = useState([]);
   const [showModal, setShowModal] = useState(false);
+const [scanIndex, setScanIndex] = useState(0);
 
-  // Dummy teacher/class (replace with scanned values later)
-  const teacher = 'Mr. John Doe';
-  const classRoom = 'Class Room A';
+  // ✅ Load all classes + teachers from DB at start
+  useEffect(() => {
+    async function loadData() {
+      const classData = await getTableData("classes");
+      const teacherData = await getTableData("teachers");
 
-
-
-  // Handle step navigation
-  const handleNext = () => {
-    if (step === 'ready') {
-      setStep('class');
-      setStudents([]);
-      setIndex(0);
-    } else if (step === 'class') {
-      setStep('staff');
-    } else if (step === 'staff') {
-      // Create new class cycle
-      const newClass = {
-        id: Date.now(),
-        classRoom,
-        teacher,
-        students: [],
-        active: true,
-      };
-      setClasses([...classes, newClass]);
-      setCurrentClass(newClass);
-      setStep('student');
+      setClasses(classData);
+      setTeachers(teacherData);
     }
-  };
+    loadData();
+  }, []);
 
-  // Add student to current class
-  const handleStudentScan = () => {
-    if (index < Students.length && currentClass) {
-      const newStudent = Students[index];
-      const updated = classes.map(cls =>
-        cls.id === currentClass.id
-          ? { ...cls, students: [...cls.students, newStudent] }
-          : cls
-      );
-      setClasses(updated);
-      setStudents([...students, newStudent]);
-      setIndex(index + 1);
+
+const handleStudentScan = () => {
+  if (!currentClass || students.length === 0) return;
+
+  if (scanIndex >= students.length) return; // all students scanned
+
+  const nextStudent = students[scanIndex];
+
+  // Mark student present in current class
+  const updatedClasses = classes.map(cls =>
+    cls.id === currentClass.id
+      ? { ...cls, students: [...cls.students, nextStudent] }
+      : cls
+  );
+  setClasses(updatedClasses);
+
+  // Move to next student
+  setScanIndex(scanIndex + 1);
+};
+
+const handleStartNewClass = () => {
+  setCurrentClass(null);
+  setCurrentTeacher(null);
+  setStudents([]);
+  setScannedStudents([]);
+  setScanIndex(0);
+  setStep("ready");
+};
+
+  // ✅ Central scan handler
+  const handleCardScan = async (cardId) => {
+    console.log("[SCAN]", step, cardId);
+  if (!cardId) {
+    console.warn("[handleCardScan] cardId is undefined!");
+    return;
+  }
+    // Step 1: READY → Expect classId
+    if (step === "ready") {
+      const matchedClass = classes.find((c) => c.classId === cardId);
+      if (!matchedClass) {
+        Alert.alert("Invalid Class Card");
+        return;
+      }
+      setCurrentClass(matchedClass);
+      setStep("staff");
+      return;
     }
-  };
 
+    // Step 2: STAFF → Expect teacherId
+    if (step === "staff") {
+      const matchedTeacher = teachers.find((t) => t.teacherId === cardId);
+      if (!matchedTeacher) {
+        Alert.alert("Invalid Teacher Card");
+        return;
+      }
+      setCurrentTeacher(matchedTeacher);
 
-  // End class → same navigation logic
-  const handleEndClass = () => {
-    setStep('end');
-  };
+      // Load students for this class
+      const stuData = await getTableData("students");
+     // const filtered = stuData.filter((s) => s.classId === currentClass.classId);
+      setStudents(stuData);
+      setStep("student");
+      return;
+    }
+
+    // Step 3: STUDENT → Expect student.rfidTag
+   if (step === "student") {
+    // If teacher scanned class card to end class
+    if (currentClass && (cardId === currentClass.classId || cardId === currentClass.id)) {
+      setShowModal(true);
+      return;
+    }
+
+    // Ensure we have a students list in parent to match against
+    let lookupStudents = students;
+    if (!lookupStudents || lookupStudents.length === 0) {
+      // load full students DB as fallback (safe)
+      lookupStudents = await getTableData("students");
+      setStudents(lookupStudents); // optional: keep parent in sync
+    }
+
+    // Find student object (object, not just id)
+    const matchedStudent = lookupStudents.find((s) => s.rfidTag === cardId);
+
+    if (!matchedStudent) {
+      Alert.alert("Invalid Student Card");
+      return;
+    }
+
+    // Add to scannedStudents using functional update to avoid stale closures
+    setScannedStudents((prev) => {
+      if (prev.some((p) => p.stuId === matchedStudent.stuId)) {
+        // already scanned — notify and don't mutate
+        Alert.alert("Already Marked", matchedStudent.stuName);
+        return prev;
+      }
+      const next = [...prev, matchedStudent];
+      console.log("Added scanned student:", matchedStudent.stuName, "-> total:", next.length);
+      return next;
+    });
+
+    return;
+  }
+
+  Alert.alert("Invalid Card");
+};
+
 
   const onConfirmEnd = () => {
     setShowModal(false);
-
-    // Mark class inactive
-    setClasses(prev =>
-      prev.map(cls =>
-        cls.id === currentClass.id ? { ...cls, active: false } : cls
-      )
-    );
-
-    navigation.navigate('ClassDetails');
+    navigation.navigate("ClassDetails");
   };
-
-  useEffect(() => {
-    if (step === 'end') {
-      const timer = setTimeout(() => {
-        navigation.replace('AttendanceCycle');
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [step, navigation]);
 
   return (
     <View style={styles.container}>
 
+      {/* READY STEP */}
+      {step === "ready" && (
+        <>
       <PrimaryButton title={"Clear local data"} onPress={clearLocalData} />
-
-      {/* READY */}
-      {step === 'ready' && (
         <ReadyStep
-          onPress={handleNext}
-          openClasses={classes.filter(c => c.active)}
-          onSelectClass={(cls) => {
-            setCurrentClass(cls);
-            setStudents(cls.students);
-            setStep('student');
-          }}
+          openClasses={[]} // for now no persistence of "active"
+          onCardScan={handleCardScan}
+        />
+        </>
+      )}
+
+      {/* STAFF STEP */}
+      {step === "staff" && (
+        <StaffStep
+          classRoom={currentClass?.className}
+          onCardScan={handleCardScan}
         />
       )}
 
-      {/* CLASS */}
-      {step === 'class' && (
-        <ClassStep onPress={handleNext} classRoom={classRoom} />
-      )}
-
-      {/* STAFF */}
-      {step === 'staff' && (
-        <StaffStep onPress={handleNext} classRoom={classRoom} teacher={teacher} />
-      )}
-
-      {/* STUDENTS */}
-      {step === 'student' && currentClass && (
+      {/* STUDENT STEP */}
+      {step === "student" && (
         <StudentStep
           students={students}
-          teacher={currentClass.teacher}
-          classRoom={currentClass.classRoom}
-          handleStudentScan={handleStudentScan}
-          handleEndClass={handleEndClass}
+          scannedStudents={scannedStudents}
+          teacher={currentTeacher?.teacherName}
+          classRoom={currentClass?.className}
+          onCardScan={handleCardScan}
+          handleEndClass={() => setStep("end")}
           showModal={showModal}
           setShowModal={setShowModal}
           onConfirmEnd={onConfirmEnd}
-          onStartNewClass={() => setStep('ready')}
+          onStartNewClass={handleStartNewClass}
+          handleStudentScan={handleStudentScan}
+          classId={currentClass?.classId || currentClass?.id}
         />
       )}
 
-      {/* END */}
-      {step === 'end' && (
-        <Text style={styles.completed}>✅ Attendance Cycle Completed</Text>
+      {/* END STEP */}
+      {step === "end" && (
+        <Text style={styles.completed}>✅ Scan Class Card Again to End</Text>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  completed: { fontSize: 18, fontWeight: '700', color: 'green', marginTop: 20 },
+  container: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
+  completed: { fontSize: 18, fontWeight: "700", color: "green", marginTop: 20 },
 });
