@@ -98,14 +98,17 @@ export async function createTables() {
 
   await executeSql(`
     CREATE TABLE IF NOT EXISTS attendance (
-      atteId TEXT PRIMARY KEY,
-      sessionId TEXT,
-      stuId TEXT,
-      status TEXT,
-      markedAt TEXT,
-      deviceId TEXT,
-      syncStatus TEXT,
-      instId TEXT
+      atteid INTEGER PRIMARY KEY AUTOINCREMENT,
+  classId TEXT,
+  className TEXT,
+  teacher TEXT,
+  subjects TEXT,      
+  divisions TEXT,    
+  students TEXT,      
+  date TEXT,          
+  status TEXT,        
+  markedAt TEXT,     
+  syncStatus TEXT  
     )
   `);
 }

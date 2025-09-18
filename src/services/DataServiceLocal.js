@@ -355,3 +355,38 @@ export async function getSessionsByDate(instId, date) {
     return [];
   }
 }
+
+
+
+export async function saveAttendanceToSQLite({ classId, className, teacher, subjects, divisions, students, date }) {
+  db.transaction(tx => {
+    tx.executeSql(
+      `CREATE TABLE IF NOT EXISTS attendance (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        classId TEXT,
+        className TEXT,
+        teacher TEXT,
+        subjects TEXT,
+        divisions TEXT,
+        students TEXT,
+        date TEXT
+      )`
+    );
+
+    tx.executeSql(
+      `INSERT INTO attendance (classId, className, teacher, subjects, divisions, students, date)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        classId,
+        className,
+        teacher,
+        JSON.stringify(subjects),
+        JSON.stringify(divisions),
+        JSON.stringify(students),
+        date.toISOString(),
+      ]
+    );
+  });
+}
+
+

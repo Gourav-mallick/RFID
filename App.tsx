@@ -1,6 +1,7 @@
 // App.js
 import React, { useEffect } from 'react';
-import { DataProvider } from "./src/context/DataContext"
+import { DataProvider } from "./src/context/DataContext";
+import { CycleProvider } from "./src/context/CycleContext"
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 // Screens
@@ -13,6 +14,7 @@ import WriteCardScreen from "./src/screens/WriteCardScreen";
 import AttendanceCycleScreen from "./src/screens/AttendanceCycleScreen";
 import ClassDetailsScreen from "./src/screens/ClassDetailsScreen";
 import OverViewScreen from "./src/screens/OverviewScreen";
+import ShowStudentList from "./src/screens/ShowListScreen";
 import ShowAuthentication from './src/screens/ShowAuthentication';
 import { createTables } from "./src/storage/schema";
 import { API_URL } from "./src/services/DataServiceLocal";
@@ -31,6 +33,7 @@ export default function App() {
 
 
   return (
+    <CycleProvider>
     <DataProvider>
     <NavigationContainer>
       <Stack.Navigator
@@ -48,8 +51,10 @@ export default function App() {
         <Stack.Screen name="AttendanceCycle" component={AttendanceCycleScreen} />
         <Stack.Screen name="ClassDetails" component={ClassDetailsScreen} />
         <Stack.Screen name="Overview" component={OverViewScreen} />
+         <Stack.Screen name="StudentList" component={ShowStudentList} />
       </Stack.Navigator>
     </NavigationContainer>
     </DataProvider>
+    </CycleProvider>
   );
 }

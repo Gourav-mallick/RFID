@@ -1,9 +1,11 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+
+// Corrected relative import
 import DateTimeDisplay from "../../common/DateTimeDisplay/DateTimeDisplay";
 import DumyCardButton from "../../common/Button/SecondaryButton";
 
-export default function StaffStep({  classRoom, onCardScan }) {
+export default function StaffStep({ classRoom, onCardScan }) {
   return (
     <View style={styles.container}>
       <DateTimeDisplay />

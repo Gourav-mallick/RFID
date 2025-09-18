@@ -6,9 +6,10 @@ import StaffStep from "../components/attendance/AttendanceStep/StaffStep";
 import StudentStep from "../components/attendance/AttendanceStep/StudentStep";
 import PrimaryButton from "../components/common/Button/PrimaryButton";
 import { getTableData, clearLocalData } from "../services/DataServiceLocal";
+import OngoingClassesScreen from "./OngoingClassesScreen";
 
 export default function AttendanceCycleScreen({ navigation }) {
-  const [step, setStep] = useState("ready"); // ready → staff → student → end
+  const [step, setStep] = useState("ready"); // ready → staff → student → end → ongoingClasses
   const [classes, setClasses] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [students, setStudents] = useState([]);
@@ -16,69 +17,118 @@ export default function AttendanceCycleScreen({ navigation }) {
   const [currentTeacher, setCurrentTeacher] = useState(null);
   const [scannedStudents, setScannedStudents] = useState([]);
   const [showModal, setShowModal] = useState(false);
-const [scanIndex, setScanIndex] = useState(0);
+  const [scanIndex, setScanIndex] = useState(0);
+const [submittedClasses, setSubmittedClasses] = useState([]);
 
-  // ✅ Load all classes + teachers from DB at start
+  // **Hold all ongoing sessions**
+  const [ongoingClasses, setOngoingClasses] = useState([]);
+
+  // Load all classes and teachers
   useEffect(() => {
     async function loadData() {
       const classData = await getTableData("classes");
       const teacherData = await getTableData("teachers");
-
-      setClasses(classData);
-      setTeachers(teacherData);
+      setClasses(classData || []);
+      setTeachers(teacherData || []);
     }
     loadData();
   }, []);
 
-
+  // Scan next student
 const handleStudentScan = () => {
   if (!currentClass || students.length === 0) return;
-
-  if (scanIndex >= students.length) return; // all students scanned
+  if (scanIndex >= students.length) return;
 
   const nextStudent = students[scanIndex];
 
-  // Mark student present in current class
-  const updatedClasses = classes.map(cls =>
-    cls.id === currentClass.id
-      ? { ...cls, students: [...cls.students, nextStudent] }
-      : cls
-  );
-  setClasses(updatedClasses);
+  // Update current scannedStudents
+  setScannedStudents(prev => {
+    if (prev.some(p => p.stuId === nextStudent.stuId)) return prev;
+    const updated = [...prev, nextStudent];
 
-  // Move to next student
+    // Also update ongoingClasses
+    setOngoingClasses(prevClasses => {
+      return prevClasses.map(c =>
+        c.classId === currentClass.classId
+          ? { ...c, students: updated, teacher: currentTeacher }
+          : c
+      );
+    });
+
+    return updated;
+  });
+
   setScanIndex(scanIndex + 1);
 };
 
-const handleStartNewClass = () => {
-  setCurrentClass(null);
+
+  // Start another new class
+  const handleStartNewClass = () => {
+    if (currentClass) {
+      // Save current session in ongoing classes array
+      const sessionExists = ongoingClasses.find((c) => c.classId === currentClass.classId);
+      if (!sessionExists) {
+        setOngoingClasses((prev) => [
+          ...prev,
+          {
+            classId: currentClass.classId,
+            className: currentClass.className,
+            teacher: currentTeacher,
+            students: scannedStudents,
+          },
+        ]);
+      }
+    }
+    // Navigate to ongoing classes screen
+    setStep("ongoingClasses");
+  };
+
+  // Select a session from ongoing classes
+  const handleSelectOngoingClass = (session) => {
+    setCurrentClass({ classId: session.classId, className: session.className });
+    setCurrentTeacher(session.teacher);
+    setScannedStudents(session.students);
+    setScanIndex(session.students.length);
+    // Load students for this class
+    getTableData("students").then((stuData) => {
+      const filtered = stuData.filter((s) => s.classId === session.classId);
+      setStudents(filtered);
+      setStep("student");
+    });
+  };
+
+  // Central card scan handler
+  const handleCardScan = async (cardId) => {
+    if (!cardId) return;
+
+    // READY step → expect class card
+   if (step === "ready") {
+  const ongoing = ongoingClasses.find(c => c.classId === cardId);
+  if (ongoing) {
+    Alert.alert(
+      "Class Already Ongoing",
+      `Class ${ongoing.className} is already in progress. End it before starting a new session.`
+    );
+    return;
+  }
+
+  const matchedClass = classes.find(c => c.classId === cardId);
+  if (!matchedClass) {
+    Alert.alert("Invalid Class Card");
+    return;
+  }
+
+  setCurrentClass(matchedClass);
   setCurrentTeacher(null);
   setStudents([]);
   setScannedStudents([]);
   setScanIndex(0);
-  setStep("ready");
-};
+  setStep("staff");
+  return;
+}
 
-  // ✅ Central scan handler
-  const handleCardScan = async (cardId) => {
-    console.log("[SCAN]", step, cardId);
-  if (!cardId) {
-    console.warn("[handleCardScan] cardId is undefined!");
-    return;
-  }
-    // Step 1: READY → Expect classId
-    if (step === "ready") {
-      const matchedClass = classes.find((c) => c.classId === cardId);
-      if (!matchedClass) {
-        Alert.alert("Invalid Class Card");
-        return;
-      }
-      setCurrentClass(matchedClass);
-      setStep("staff");
-      return;
-    }
 
-    // Step 2: STAFF → Expect teacherId
+    // STAFF step → expect teacher card
     if (step === "staff") {
       const matchedTeacher = teachers.find((t) => t.teacherId === cardId);
       if (!matchedTeacher) {
@@ -86,86 +136,82 @@ const handleStartNewClass = () => {
         return;
       }
       setCurrentTeacher(matchedTeacher);
-
-      // Load students for this class
       const stuData = await getTableData("students");
-     // const filtered = stuData.filter((s) => s.classId === currentClass.classId);
-      setStudents(stuData);
+      const filtered = stuData.filter((s) => s.classId === currentClass.classId);
+      setStudents(filtered);
       setStep("student");
       return;
     }
 
-    // Step 3: STUDENT → Expect student.rfidTag
+    // STUDENT step → student card or class card
    if (step === "student") {
-    // If teacher scanned class card to end class
-    if (currentClass && (cardId === currentClass.classId || cardId === currentClass.id)) {
-      setShowModal(true);
-      return;
-    }
-
-    // Ensure we have a students list in parent to match against
-    let lookupStudents = students;
-    if (!lookupStudents || lookupStudents.length === 0) {
-      // load full students DB as fallback (safe)
-      lookupStudents = await getTableData("students");
-      setStudents(lookupStudents); // optional: keep parent in sync
-    }
-
-    // Find student object (object, not just id)
-    const matchedStudent = lookupStudents.find((s) => s.rfidTag === cardId);
-
-    if (!matchedStudent) {
-      Alert.alert("Invalid Student Card");
-      return;
-    }
-
-    // Add to scannedStudents using functional update to avoid stale closures
-    setScannedStudents((prev) => {
-      if (prev.some((p) => p.stuId === matchedStudent.stuId)) {
-        // already scanned — notify and don't mutate
-        Alert.alert("Already Marked", matchedStudent.stuName);
-        return prev;
-      }
-      const next = [...prev, matchedStudent];
-      console.log("Added scanned student:", matchedStudent.stuName, "-> total:", next.length);
-      return next;
-    });
-
+  // Teacher scans same class card → show end modal
+  if (cardId === currentClass.classId) {
+    setShowModal(true);
     return;
   }
 
-  Alert.alert("Invalid Card");
-};
+  // Otherwise, treat as student card
+  const matchedStudent = students.find((s) => s.rfidTag === cardId);
+  if (!matchedStudent) {
+    Alert.alert("Invalid Student Card");
+    return;
+  }
 
+  setScannedStudents((prev) => {
+    if (prev.some((p) => p.stuId === matchedStudent.stuId)) {
+      Alert.alert("Already Marked", matchedStudent.stuName);
+      return prev;
+    }
+
+    const updated = [...prev, matchedStudent];
+
+    // ✅ Update the corresponding session in ongoingClasses
+    setOngoingClasses((prevClasses) =>
+      prevClasses.map((c) =>
+        c.classId === currentClass.classId
+          ? { ...c, students: updated, teacher: currentTeacher }
+          : c
+      )
+    );
+
+    return updated;
+  });
+  return;
+}
+
+
+    Alert.alert("Invalid Card");
+  };
 
   const onConfirmEnd = () => {
     setShowModal(false);
-    navigation.navigate("ClassDetails");
+    navigation.navigate("ClassDetails", {
+      classInfo: {
+        classId: currentClass.classId,
+        className: currentClass.className,
+        teacher: currentTeacher,
+        students: scannedStudents,
+         endTime: new Date().toISOString(),
+      },
+      ongoingClasses,
+      submittedClasses,
+    });
   };
 
   return (
     <View style={styles.container}>
-
-      {/* READY STEP */}
       {step === "ready" && (
         <>
-      <PrimaryButton title={"Clear local data"} onPress={clearLocalData} />
-        <ReadyStep
-          openClasses={[]} // for now no persistence of "active"
-          onCardScan={handleCardScan}
-        />
+          <PrimaryButton title={"Clear local data"} onPress={clearLocalData} />
+          <ReadyStep openClasses={[]} onCardScan={handleCardScan} />
         </>
       )}
 
-      {/* STAFF STEP */}
       {step === "staff" && (
-        <StaffStep
-          classRoom={currentClass?.className}
-          onCardScan={handleCardScan}
-        />
+        <StaffStep classRoom={currentClass?.className} onCardScan={handleCardScan} />
       )}
 
-      {/* STUDENT STEP */}
       {step === "student" && (
         <StudentStep
           students={students}
@@ -179,11 +225,44 @@ const handleStartNewClass = () => {
           onConfirmEnd={onConfirmEnd}
           onStartNewClass={handleStartNewClass}
           handleStudentScan={handleStudentScan}
-          classId={currentClass?.classId || currentClass?.id}
+          classId={currentClass?.classId}
         />
       )}
 
-      {/* END STEP */}
+      {step === "ongoingClasses" && (
+  <OngoingClassesScreen
+  ongoingClasses={ongoingClasses}
+  onSelectClass={handleSelectOngoingClass}
+  onStartNewClass={() => {
+    // Save current session if any
+    if (currentClass) {
+      const exists = ongoingClasses.find(c => c.classId === currentClass.classId);
+      if (!exists) {
+        setOngoingClasses(prev => [
+          ...prev,
+          {
+            classId: currentClass.classId,
+            className: currentClass.className,
+            teacher: currentTeacher,
+            students: scannedStudents,
+          },
+        ]);
+      }
+    }
+
+    // Reset current session for new class
+    setCurrentClass(null);
+    setCurrentTeacher(null);
+    setStudents([]);
+    setScannedStudents([]);
+    setScanIndex(0);
+    setStep("ready"); // go to ReadyStep to scan new class
+  }}
+/>
+
+)}
+
+
       {step === "end" && (
         <Text style={styles.completed}>✅ Scan Class Card Again to End</Text>
       )}

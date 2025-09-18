@@ -1,13 +1,15 @@
-// src/components/StudentStep.js
+// src/components/attendance/AttendanceStep/StudentStep.js
 import React, { useState, useEffect } from "react";
 import { View, Text, FlatList, StyleSheet, Alert } from "react-native";
+
+// Corrected relative imports
 import DateTimeDisplay from "../../common/DateTimeDisplay/DateTimeDisplay";
 import DumyCardButton from "../../common/Button/SecondaryButton";
 import ForceCloseModal from "../../Modals/ForceCloseModal";
 
 export default function StudentStep({
-  students = [],            // all possible students (from parent)
-  scannedStudents = [],    // only scanned ones (from parent)
+  students = [],
+  scannedStudents = [],
   teacher,
   classRoom,
   classId,
@@ -20,32 +22,26 @@ export default function StudentStep({
 }) {
   const [dummyIndex, setDummyIndex] = useState(0);
 
-  // reset dummyIndex whenever students list resets (optional)
   useEffect(() => {
     setDummyIndex(0);
   }, [students]);
 
-  // Dummy: scan the next student from the `students` array (not by scannedStudents.length)
+  // Dummy scan next student
   const handleDummyScanNext = () => {
     if (!students || students.length === 0) {
       Alert.alert("No students loaded for dummy scanning");
       return;
     }
-
     if (dummyIndex >= students.length) {
       Alert.alert("All students already scanned (dummy)");
       return;
     }
-
     const nextStudent = students[dummyIndex];
-    // call parent's scan handler with the RFID tag
     onCardScan && onCardScan(nextStudent.rfidTag);
-
-    // advance the dummy pointer
     setDummyIndex((d) => d + 1);
   };
 
-  // Dummy: simulate end class by scanning the class card
+  // Dummy end class scan
   const handleDummyEndClass = () => {
     onCardScan && onCardScan(classId);
   };
@@ -53,10 +49,8 @@ export default function StudentStep({
   return (
     <View style={styles.container}>
       <DateTimeDisplay />
-      {/* only show present count */}
       <Text style={styles.counter}>Present Students: {scannedStudents.length}</Text>
 
-      {/* show only scanned students in the list */}
       <FlatList
         data={scannedStudents}
         keyExtractor={(item, index) => (item?.stuId ? item.stuId.toString() : index.toString())}

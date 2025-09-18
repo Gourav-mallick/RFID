@@ -1,37 +1,41 @@
-// src/components/AttendanceSummaryModal.js
+// src/components/Modals/AttendanceSummaryModal.js
 import React from "react";
-import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import PrimaryButton from "../common/Button/PrimaryButton";
+import { View, Text, Modal, StyleSheet, TouchableOpacity } from "react-native";
 
 export default function AttendanceSummaryModal({
   visible,
-  onClose,
-  onShowList,
-  onSubmit,
   presentCount,
   unEnrolledCount,
   unScheduledCount,
+  onClose,      // Cancel → back to Overview
+  onShowList,   // Show full student/class details
+  onSubmit,     // Save attendance into SQLite
 }) {
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} transparent animationType="slide">
       <View style={styles.overlay}>
-        <View style={styles.modalBox}>
-          <Text style={styles.title}>Attendance Cycle Summary</Text>
+        <View style={styles.modal}>
+          <Text style={styles.title}>Attendance Summary</Text>
 
-          <Text>Present Students: {presentCount}</Text>
-          <Text>Un-Enrolled Students: {unEnrolledCount}</Text>
-          <Text>Un-Scheduled Students: {unScheduledCount}</Text>
+          <Text style={styles.item}>Present Students: {presentCount}</Text>
+          <Text style={styles.item}>Unenrolled Students: {unEnrolledCount}</Text>
+          <Text style={styles.item}>Unscheduled Students: {unScheduledCount}</Text>
 
-          <View style={styles.btnRow}>
-            <PrimaryButton title={"Cancel"} onPress={onClose}/>
-            <PrimaryButton title={"Show List"} onPress={onShowList}/>
+          <View style={styles.buttonRow}>
+            {/* Cancel */}
+            <TouchableOpacity style={[styles.btn, styles.cancelBtn]} onPress={onClose}>
+              <Text style={styles.btnText}>Cancel</Text>
+            </TouchableOpacity>
 
-            <PrimaryButton title={"Submit"} onPress={onSubmit}/>
+            {/* Show List */}
+            <TouchableOpacity style={[styles.btn, styles.listBtn]} onPress={onShowList}>
+              <Text style={styles.btnText}>Show List</Text>
+            </TouchableOpacity>
+
+            {/* Submit */}
+            <TouchableOpacity style={[styles.btn, styles.submitBtn]} onPress={onSubmit}>
+              <Text style={styles.btnText}>Submit</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </View>
@@ -42,15 +46,15 @@ export default function AttendanceSummaryModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
-    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.5)",
   },
-  modalBox: {
-    backgroundColor: "#ddd",
-    padding: 20,
+  modal: {
+    backgroundColor: "#fff",
+    margin: 20,
     borderRadius: 10,
-    width: "80%",
+    padding: 20,
+    elevation: 10,
   },
   title: {
     fontSize: 18,
@@ -58,15 +62,33 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     textAlign: "center",
   },
-  btnRow: {
+  item: {
+    fontSize: 16,
+    marginBottom: 8,
+  },
+  buttonRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: 20,
   },
-  button: {
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    backgroundColor: "#b0a8a8",
-    borderRadius: 6,
+  btn: {
+    flex: 1,
+    marginHorizontal: 5,
+    padding: 12,
+    borderRadius: 8,
+    alignItems: "center",
+  },
+  cancelBtn: {
+    backgroundColor: "#bbb",
+  },
+  listBtn: {
+    backgroundColor: "#007bff",
+  },
+  submitBtn: {
+    backgroundColor: "green",
+  },
+  btnText: {
+    color: "#fff",
+    fontWeight: "600",
   },
 });

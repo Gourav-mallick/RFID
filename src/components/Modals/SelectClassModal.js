@@ -1,52 +1,43 @@
-// src/components/SelectClassModal.js
-import React, { useState } from "react";
-import { Modal, View, Text, Alert, StyleSheet } from "react-native";
-import { Picker } from "@react-native-picker/picker";
-import PrimaryButton from "../common/Button/PrimaryButton";
+import React, { useState } from 'react';
+import { View, Modal, FlatList, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import PrimaryButton from '../common/Button/PrimaryButton';
 
-export default function SelectClassModal({ visible, onClose, onNext }) {
-  const classes = ["Class 1", "Class 2", "Class 3", "Class 4"];
-  const [selectedClass, setSelectedClass] = useState(""); // 👈 default empty
+export default function SelectClassModal({ visible, onClose, allClasses = [], onNext }) {
+  const [selectedIds, setSelectedIds] = useState([]);
 
-  const handleNext = () => {
-    if (!selectedClass) {
-      Alert.alert("Please select a class before continuing.");
-      return;
-    }
-    onNext(selectedClass); // only goes if class selected
+  const toggleSelect = (classId) => {
+    setSelectedIds(prev =>
+      prev.includes(classId)
+        ? prev.filter(id => id !== classId)
+        : [...prev, classId]
+    );
+  };
+
+  const handleSubmit = () => {
+    const selectedClasses = allClasses.filter(c => selectedIds.includes(c.classId));
+    onNext(selectedClasses);
+    setSelectedIds([]);
   };
 
   return (
-    <Modal
-      animationType="slide"
-      transparent={true}
-      visible={visible}
-      onRequestClose={onClose}
-    >
-      <View style={styles.modalContainer}>
-        <View style={styles.modalView}>
-          <Text style={styles.title}>Select Class</Text>
-          <Text style={styles.subtitle}>Choose a class from the list</Text>
-
-          {/* Dropdown */}
-          <View style={styles.dropdownWrapper}>
-            <Picker
-              selectedValue={selectedClass}
-              onValueChange={(itemValue) => setSelectedClass(itemValue)}
-            >
-              {/* 👇 default option */}
-              <Picker.Item label="-- Select Class --" value="" />
-              {classes.map((className) => (
-                <Picker.Item key={className} label={className} value={className} />
-              ))}
-            </Picker>
-          </View>
-
-          {/* Buttons */}
-          <View style={styles.buttonRow}>
-            <PrimaryButton title={"Cancel"} onPress={onClose} />
-            <PrimaryButton title={"Next"} onPress={handleNext} />
-          </View>
+    <Modal visible={visible} transparent animationType="slide">
+      <View style={styles.overlay}>
+        <View style={styles.modal}>
+          <Text style={styles.title}>Select Classes to Submit</Text>
+          <FlatList
+            data={allClasses}
+            keyExtractor={item => item.classId}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={[styles.item, selectedIds.includes(item.classId) && styles.selectedItem]}
+                onPress={() => toggleSelect(item.classId)}
+              >
+                <Text>{item.className} </Text>
+              </TouchableOpacity>
+            )}
+          />
+          <PrimaryButton title="Submit" onPress={handleSubmit} />
+          <PrimaryButton title="Cancel" onPress={onClose} />
         </View>
       </View>
     </Modal>
@@ -54,37 +45,9 @@ export default function SelectClassModal({ visible, onClose, onNext }) {
 }
 
 const styles = StyleSheet.create({
-  modalContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.5)",
-  },
-  modalView: {
-    backgroundColor: "#fff",
-    borderRadius: 10,
-    padding: 20,
-    width: "80%",
-    alignItems: "center",
-  },
-  title: {
-    fontWeight: "bold",
-    fontSize: 16,
-    marginBottom: 5,
-  },
-  subtitle: {
-    marginBottom: 15,
-  },
-  dropdownWrapper: {
-    width: "100%",
-    borderWidth: 1,
-    borderColor: "#aaa",
-    borderRadius: 5,
-    marginBottom: 20,
-  },
-  buttonRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    width: "100%",
-  },
+  overlay: { flex:1, justifyContent:'center', backgroundColor:'rgba(0,0,0,0.5)' },
+  modal: { backgroundColor:'#fff', margin:20, borderRadius:10, padding:20, maxHeight:'80%' },
+  title: { fontSize:16, fontWeight:'700', marginBottom:10 },
+  item: { padding:10, borderBottomWidth:1, borderColor:'#ccc' },
+  selectedItem: { backgroundColor:'#d6f0d6' }
 });

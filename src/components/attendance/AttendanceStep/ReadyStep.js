@@ -11,8 +11,12 @@ export default function ReadyStep({ onCardScan }) {
 
       {/* Dummy Class Scan */}
       <DumyCardButton
-        title="Dummy Class Scan"
+        title="Dummy Class Scan1 "
         onPress={() => onCardScan("CLS001")} // match classId from DB
+      />
+      <DumyCardButton
+        title="Dummy Class Scan 2"
+        onPress={() => onCardScan("CLS002")} // match classId from DB
       />
     </View>
   );

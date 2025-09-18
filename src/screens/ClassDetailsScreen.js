@@ -1,79 +1,82 @@
-// src/screens/AttendanceDetails.js
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import SelectClassModal from '../components/Modals/SelectClassModal'; 
 import PrimaryButton from '../components/common/Button/PrimaryButton';
 import DateTimeDisplay from '../components/common/DateTimeDisplay/DateTimeDisplay';
+import SelectClassModal from '../components/Modals/SelectClassModal';
+import { getTableData } from '../services/DataServiceLocal';
 
-export default function AttendanceDetails({ navigation }) {
-  const [submittedCycles, setSubmittedCycles] = useState(0);
-  const [unsubmittedCycles, setUnsubmittedCycles] = useState(0);
-  const [modalVisible, setModalVisible] = useState(false);
-
-  const teacherName = 'Teacher Name';
+export default function ClassDetails({ navigation ,route }) {
+    const { classInfo, ongoingClasses = [], submittedClasses = [] } = route.params;
+  const [allClasses, setAllClasses] = useState([]);          // All classes in institute
+   const [modalVisible, setModalVisible] = useState(false);  
+  // Now classInfo exists
+  const classname = classInfo?.className || 'Unknown';
+  const teacherName = classInfo?.teacher?.teacherName || 'Unknown';
+  const noOfStudent = classInfo?.students?.length || 0;
 
   useEffect(() => {
-    setSubmittedCycles(2);
-    setUnsubmittedCycles(1);
+    async function loadClasses() {
+      const classesData = await getTableData('classes');
+      setAllClasses(classesData || []);
+    }
+    loadClasses();
+
+    // TODO: Load ongoing/submitted classes from parent context or DB
   }, []);
+
+ const handleSubmitClasses = (selectedClasses) => {
+
+    setModalVisible(false);
+const enriched = selectedClasses.map(cls => {
+    const ongoing = ongoingClasses.find(o => o.classId === cls.classId);
+    return ongoing ? ongoing : cls;
+  });
+  navigation.navigate("Overview", { selectedClasses: enriched });
+  };
 
   return (
     <View style={styles.container}>
-      <DateTimeDisplay/>
-      <Text style={styles.teacherText}>Teacher : {teacherName}</Text>
+      <Text>Class: {classname}</Text>
+      <Text>Teacher: {teacherName}</Text>
+      <Text>No of Students: {noOfStudent}</Text>
 
-      <View style={styles.row}>
-        <Text style={styles.infoText}>
-          Unsubmit Cycle(s): {unsubmittedCycles}
-        </Text>
-        <Text style={styles.infoText}>Submit Cycle(s): {submittedCycles}</Text>
-      </View>
+      <Text>Unsubmitted Cycle(s): {ongoingClasses.length}</Text>
+      <Text>Submitted Cycle(s):{submittedClasses.length}</Text>
 
-      <PrimaryButton
-        title={'Click to submit Class'}
-        onPress={() => setModalVisible(true)}
-      />
-
-      {/* ✅ Use the separated modal */}
+      {/* Pass ongoingClasses to modal */}
+      <PrimaryButton title="Click to submit Class" onPress={() => setModalVisible(true)} />
       <SelectClassModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
-        onNext={() => {
-          setModalVisible(false);
-          navigation.navigate('Overview'); // 👈 go to Overview screen
-        }}
+        onNext={handleSubmitClasses}
+       allClasses={allClasses}
       />
     </View>
   );
 }
 
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    alignItems: 'center',
     backgroundColor: '#e5e5e5',
+    alignItems: 'center',
   },
-  dateText: { fontSize: 16, fontWeight: '600', marginBottom: 15 },
-  teacherText: { fontSize: 16, marginBottom: 20 },
+  infoText: {
+    fontSize: 16,
+    marginVertical: 8,
+    fontWeight: '500',
+  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '100%',
-    marginBottom: 30,
+    marginVertical: 20,
     paddingHorizontal: 10,
   },
-  infoText: { fontSize: 15, fontWeight: '500' },
-  submitBtn: {
-    paddingVertical: 14,
-    paddingHorizontal: 30,
-    backgroundColor: '#b3a9a9',
-    borderRadius: 8,
-  },
-  submitText: { 
-    fontSize: 15, 
-    fontWeight: '600', 
-    color: '#000' 
-    
+  cycleText: {
+    fontSize: 15,
+    fontWeight: '600',
   },
 });
